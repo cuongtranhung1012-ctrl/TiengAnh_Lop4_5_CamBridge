@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cambridge English Explorer - Lớp 4 & 5</title>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Confetti for Fireworks -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFF9C4;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 8px solid #FFD700;
+        }
+
+        .icon-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        .icon-grid::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .icon-grid::-webkit-scrollbar-thumb {
+            background: #FFD700;
+            border-radius: 10px;
+        }
+
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bounce-subtle {
+            animation: bounce-subtle 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback, useMemo } = React;
+
+        // --- Ngân hàng câu hỏi (Mẫu đa dạng kỹ năng) ---
+        const QUESTION_BANK = [
+            { id: 1, type: 'vocabulary', question: "Which word describes a person who explores space?", options: ["Pilot", "Astronaut", "Scientist", "Doctor"], answer: "Astronaut", difficulty: "easy" },
+            { id: 2, type: 'grammar', question: "Choose the correct form: She ______ to the park yesterday.", options: ["go", "goes", "went", "going"], answer: "went", difficulty: "easy" },
+            { id: 3, type: 'reading', question: "Read: 'The blue whale is the largest animal.' What is the largest animal?", options: ["Elephant", "Shark", "Blue whale", "Giraffe"], answer: "Blue whale", difficulty: "easy" },
+            { id: 4, type: 'writing', question: "Unscramble: 'like / I / apples / eating'", options: ["I like apples eating", "Eating apples I like", "I like eating apples", "Apples I like eating"], answer: "I like eating apples", difficulty: "medium" },
+            { id: 5, type: 'vocabulary', question: "What is the opposite of 'expensive'?", options: ["Cheap", "Rich", "New", "Old"], answer: "Cheap", difficulty: "easy" },
+            { id: 6, type: 'grammar', question: "If I ______ a bird, I would fly everywhere.", options: ["am", "was", "were", "be"], answer: "were", difficulty: "hard" },
+            { id: 7, type: 'listening', question: "Speaker says: 'I have two brothers and one sister.' How many siblings in total?", options: ["One", "Two", "Three", "Four"], answer: "Three", difficulty: "medium" },
+            { id: 8, type: 'vocabulary', question: "A place where you can borrow books is a ______.", options: ["Bakery", "Library", "Hospital", "Cinema"], answer: "Library", difficulty: "easy" },
+            { id: 9, type: 'grammar', question: "They ______ playing football when it started to rain.", options: ["are", "was", "were", "been"], answer: "were", difficulty: "medium" },
+            { id: 10, type: 'writing', question: "Complete: 'He is the ______ student in our class.' (tall)", options: ["taller", "tallest", "more tall", "most tall"], answer: "tallest", difficulty: "medium" },
+            { id: 11, type: 'vocabulary', question: "What do you call the natural home of an animal?", options: ["House", "Habitat", "Garden", "Cage"], answer: "Habitat", difficulty: "medium" },
+            { id: 12, type: 'grammar', question: "Which sentence is correct?", options: ["I have saw that movie.", "I have seen that movie.", "I seen that movie.", "I have see that movie."], answer: "I have seen that movie.", difficulty: "medium" },
+            { id: 13, type: 'reading', question: "Mars is called the Red Planet because of its appearance. Why is it called that?", options: ["It is hot", "It has red plants", "It looks reddish", "It is near the sun"], answer: "It looks reddish", difficulty: "easy" },
+            { id: 14, type: 'speaking', question: "How would you politely ask for a glass of water?", options: ["Give me water!", "Can I have a glass of water, please?", "I want water now.", "Water, please."], answer: "Can I have a glass of water, please?", difficulty: "easy" },
+            { id: 15, type: 'vocabulary', question: "Process of plants making their own food is ______.", options: ["Respiration", "Photosynthesis", "Digestion", "Evaporation"], answer: "Photosynthesis", difficulty: "hard" },
+            { id: 16, type: 'grammar', question: "I have been living here ______ five years.", options: ["since", "for", "during", "at"], answer: "for", difficulty: "medium" },
+            { id: 17, type: 'vocabulary', question: "A person who designs buildings is an ______.", options: ["Engineer", "Architect", "Builder", "Artist"], answer: "Architect", difficulty: "medium" },
+            { id: 18, type: 'reading', question: "The Amazon is the world's largest tropical rainforest. Where is it?", options: ["Africa", "Amazon", "Asia", "Australia"], answer: "Amazon", difficulty: "easy" },
+            { id: 19, type: 'vocabulary', question: "Which of these is a mammal that lives in the ocean?", options: ["Shark", "Dolphin", "Octopus", "Crab"], answer: "Dolphin", difficulty: "easy" },
+            { id: 20, type: 'grammar', question: "By the time we arrived, the movie ______.", options: ["starts", "has started", "had started", "will start"], answer: "had started", difficulty: "hard" },
+            // ... Bạn có thể thêm hàng trăm câu hỏi tương tự vào đây
+        ];
+
+        const ANIMAL_ICONS = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔'];
+
+        // --- Helper Icon Component ---
+        const Icon = ({ name, className }) => {
+            useEffect(() => {
+                if (window.lucide) window.lucide.createIcons();
+            }, [name]);
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        function App() {
+            const [gameState, setGameState] = useState('start'); // start, playing, finished
+            const [playerName, setPlayerName] = useState('');
+            const [playerIcon, setPlayerIcon] = useState(ANIMAL_ICONS[0]);
+            const [questions, setQuestions] = useState([]);
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [timeLeft, setTimeLeft] = useState(45);
+            const [selectedOption, setSelectedOption] = useState(null);
+            const [isCorrect, setIsCorrect] = useState(null);
+
+            const startNewGame = () => {
+                if (!playerName.trim()) return;
+                const shuffled = [...QUESTION_BANK].sort(() => Math.random() - 0.5).slice(0, 20);
+                setQuestions(shuffled);
+                setCurrentIndex(0);
+                setScore(0);
+                setTimeLeft(45);
+                setSelectedOption(null);
+                setIsCorrect(null);
+                setGameState('playing');
+            };
+
+            useEffect(() => {
+                let timer;
+                if (gameState === 'playing' && timeLeft > 0 && isCorrect === null) {
+                    timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
+                } else if (timeLeft === 0 && isCorrect === null) {
+                    handleAnswer('');
+                }
+                return () => clearInterval(timer);
+            }, [gameState, timeLeft, isCorrect]);
+
+            const handleAnswer = (option) => {
+                if (isCorrect !== null) return;
+                setSelectedOption(option);
+                const correct = option === questions[currentIndex].answer;
+                setIsCorrect(correct);
+
+                if (correct) {
+                    setScore(prev => prev + 1);
+                    triggerFireworks();
+                }
+
+                setTimeout(() => {
+                    if (currentIndex < questions.length - 1) {
+                        setCurrentIndex(prev => prev + 1);
+                        setTimeLeft(45);
+                        setSelectedOption(null);
+                        setIsCorrect(null);
+                    } else {
+                        setGameState('finished');
+                    }
+                }, 2000);
+            };
+
+            const triggerFireworks = () => {
+                const duration = 3 * 1000;
+                const end = Date.now() + duration;
+                const frame = () => {
+                    confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+                    confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                };
+                frame();
+            };
+
+            if (gameState === 'start') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="glass-card p-8 rounded-3xl shadow-2xl text-center max-w-lg w-full">
+                            <div className="text-6xl mb-4 animate-bounce-subtle">{playerIcon}</div>
+                            <h1 className="text-3xl font-black text-blue-600 mb-6 uppercase">Cambridge Explorer</h1>
+                            
+                            <div className="mb-6 text-left">
+                                <label className="block text-gray-700 font-bold mb-2">Tên của bé là gì?</label>
+                                <input 
+                                    type="text" 
+                                    value={playerName}
+                                    onChange={(e) => setPlayerName(e.target.value)}
+                                    placeholder="Nhập tên bé..."
+                                    className="w-full p-4 rounded-2xl border-4 border-gray-100 focus:border-yellow-400 outline-none text-xl font-bold text-center"
+                                />
+                            </div>
+
+                            <div className="mb-8 text-left">
+                                <label className="block text-gray-700 font-bold mb-2">Chọn linh vật:</label>
+                                <div className="grid grid-cols-8 gap-2 bg-gray-50 p-3 rounded-2xl icon-grid overflow-y-auto max-h-32 border-2 border-gray-100">
+                                    {ANIMAL_ICONS.map((icon, i) => (
+                                        <button 
+                                            key={i} 
+                                            onClick={() => setPlayerIcon(icon)}
+                                            className={`text-2xl p-1 rounded-lg transition ${playerIcon === icon ? 'bg-yellow-400 scale-110 shadow' : 'hover:bg-gray-200'}`}
+                                        >
+                                            {icon}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <button 
+                                onClick={startNewGame}
+                                disabled={!playerName.trim()}
+                                className="w-full bg-green-500 hover:bg-green-600 text-white font-black py-4 rounded-2xl text-xl shadow-lg transition active:scale-95 disabled:opacity-50"
+                            >
+                                BẮT ĐẦU NGAY! 🚀
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameState === 'finished') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="glass-card p-10 rounded-3xl shadow-2xl text-center max-w-md w-full border-green-500">
+                            <div className="text-6xl mb-4">{playerIcon}</div>
+                            <h2 className="text-2xl font-black text-gray-700 mb-2">GIỎI QUÁ, {playerName.toUpperCase()}!</h2>
+                            <div className="text-6xl font-black text-yellow-500 mb-4">{score}/20</div>
+                            <p className="text-xl font-bold text-gray-600 mb-8">Bạn đã hoàn thành xuất sắc!</p>
+                            <button 
+                                onClick={startNewGame}
+                                className="w-full bg-blue-500 hover:bg-blue-600 text-white font-black py-4 rounded-2xl text-xl shadow-lg transition active:scale-95"
+                            >
+                                CHƠI LẠI 🔄
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            const q = questions[currentIndex];
+
+            return (
+                <div className="min-h-screen p-4 md:p-8 flex flex-col items-center">
+                    <div className="max-w-3xl w-full flex justify-between items-center mb-6 bg-white p-4 rounded-2xl shadow-md border-4 border-blue-500">
+                        <div className="flex items-center gap-3">
+                            <div className="text-3xl">{playerIcon}</div>
+                            <div className="text-left">
+                                <div className="text-xs font-bold text-gray-400 uppercase">{playerName}</div>
+                                <div className="flex items-center gap-2">
+                                    <span className="bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-bold">Câu {currentIndex + 1}/20</span>
+                                    <span className="text-yellow-600 font-bold text-sm">⭐ {score}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className={`text-2xl font-black flex items-center gap-2 ${timeLeft <= 10 ? 'text-red-500 animate-pulse' : 'text-gray-700'}`}>
+                            <Icon name="timer" className="w-6 h-6" /> {timeLeft}s
+                        </div>
+                    </div>
+
+                    <div className="max-w-3xl w-full h-4 bg-gray-200 rounded-full mb-8 border-2 border-white overflow-hidden">
+                        <div className="h-full bg-green-500 transition-all duration-500" style={{ width: `${((currentIndex + 1) / 20) * 100}%` }}></div>
+                    </div>
+
+                    <div className="max-w-3xl w-full bg-white p-8 rounded-3xl shadow-xl border-b-8 border-gray-200 relative">
+                        <div className="absolute top-0 right-0 bg-gray-100 px-4 py-1 rounded-bl-2xl text-xs font-bold text-gray-400 uppercase tracking-widest">
+                            {q.type}
+                        </div>
+                        <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-8 mt-4">{q.question}</h2>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {q.options.map((opt, i) => {
+                                let style = "bg-gray-50 border-gray-100 hover:bg-blue-50";
+                                if (selectedOption === opt) {
+                                    style = opt === q.answer ? "bg-green-100 border-green-500 text-green-700" : "bg-red-100 border-red-500 text-red-700";
+                                } else if (isCorrect !== null && opt === q.answer) {
+                                    style = "bg-green-100 border-green-500 text-green-700";
+                                }
+
+                                return (
+                                    <button 
+                                        key={i}
+                                        onClick={() => handleAnswer(opt)}
+                                        disabled={isCorrect !== null}
+                                        className={`p-5 rounded-2xl border-4 text-left text-lg font-bold transition flex justify-between items-center ${style}`}
+                                    >
+                                        <span>{String.fromCharCode(65 + i)}. {opt}</span>
+                                        {isCorrect !== null && opt === q.answer && <Icon name="check-circle" className="w-6 h-6 text-green-500" />}
+                                        {isCorrect !== null && selectedOption === opt && opt !== q.answer && <Icon name="x-circle" className="w-6 h-6 text-red-500" />}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                    
+                    <div className="mt-8 font-bold text-gray-400">
+                        {isCorrect === true && <span className="text-green-500">Tuyệt vời! ✨</span>}
+                        {isCorrect === false && <span className="text-red-500">Cố gắng lên nhé! 💪</span>}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
